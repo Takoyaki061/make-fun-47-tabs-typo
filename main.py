@@ -25,6 +25,12 @@ def main() -> int:
     with open(path, "w", encoding="utf-8", newline="") as f:
         f.write(LINE)
     os.chmod(path, 0o644)
+    # Read back and enforce the gate: 1-200 UTF-8 characters, one line.
+    # A bad write must fail loudly here, not silently pass a bad file on.
+    with open(path, "r", encoding="utf-8", newline="") as f:
+        written = f.read()
+    if written != LINE or not 1 <= len(written) <= 200 or "\n" in written:
+        raise SystemExit("entry.txt failed the gate check")
     return 0
 
 
